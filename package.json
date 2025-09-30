@@ -1,0 +1,67 @@
+{
+  "name": "claude-plugin-manager",
+  "version": "0.1.0",
+  "description": "一个用于为Claude Code配置和管理自定义agent、command的NPM包，提供CLI工具和可视化界面",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "cpm": "./bin/cli.js"
+  },
+  "scripts": {
+    "build": "tsc && npm run copy-web && npm run copy-plugins",
+    "copy-web": "node -e \"require('fs-extra').copySync('src/web', 'dist/web')\"",
+    "copy-plugins": "node -e \"require('fs-extra').copySync('src/plugins', 'dist/plugins')\"",
+    "dev": "tsc --watch",
+    "lint": "eslint src/**/*.ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "release": "standard-version",
+    "postrelease": "git push --follow-tags origin master && npm publish",
+    "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IronRookieCoder/claude-prompt.git"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "command",
+    "plugin",
+    "manager",
+    "cli"
+  ],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/IronRookieCoder/claude-prompt/issues"
+  },
+  "homepage": "https://github.com/IronRookieCoder/claude-prompt#readme",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^12.0.0",
+    "express": "^4.18.2",
+    "fs-extra": "^11.2.0",
+    "gray-matter": "^4.0.3",
+    "inquirer": "^8.2.6",
+    "yaml": "^2.3.4"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.7",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "conventional-changelog-cli": "^5.0.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.4",
+    "standard-version": "^9.5.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

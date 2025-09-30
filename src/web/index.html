@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Plugin Manager</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <h1>🔌 Claude Plugin Manager</h1>
+    </div>
+    <div class="navbar-actions">
+      <input type="search" id="search-box" placeholder="搜索插件..." />
+      <button id="theme-toggle" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-view="agents">
+          <span class="nav-icon">🤖</span>
+          <span>Agents</span>
+        </a>
+        <a href="#" class="nav-item" data-view="commands">
+          <span class="nav-icon">⚡</span>
+          <span>Commands</span>
+        </a>
+        <a href="#" class="nav-item" data-view="prompts">
+          <span class="nav-icon">📝</span>
+          <span>Custom Prompts</span>
+        </a>
+        <a href="#" class="nav-item" data-view="claude-md">
+          <span class="nav-icon">📄</span>
+          <span>CLAUDE.md</span>
+        </a>
+        <a href="#" class="nav-item" data-view="market">
+          <span class="nav-icon">🏪</span>
+          <span>插件市场</span>
+        </a>
+        <a href="#" class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>设置</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- Agents视图 -->
+      <div id="agents-view" class="view active">
+        <div class="view-header">
+          <h2>Agents</h2>
+          <div class="view-actions">
+            <select id="agent-scope">
+              <option value="user">用户级</option>
+              <option value="project">项目级</option>
+            </select>
+          </div>
+        </div>
+        <div id="agents-list" class="items-list"></div>
+      </div>
+
+      <!-- Commands视图 -->
+      <div id="commands-view" class="view">
+        <div class="view-header">
+          <h2>Commands</h2>
+          <div class="view-actions">
+            <select id="command-scope">
+              <option value="user">用户级</option>
+              <option value="project">项目级</option>
+            </select>
+          </div>
+        </div>
+        <div id="commands-list" class="items-list"></div>
+      </div>
+
+      <!-- Custom Prompts视图 -->
+      <div id="prompts-view" class="view">
+        <div class="view-header">
+          <h2>Custom Prompts</h2>
+          <div class="view-actions">
+            <select id="prompt-scope">
+              <option value="user">用户级</option>
+              <option value="project">项目级</option>
+            </select>
+            <button id="new-prompt-btn" class="btn btn-primary">+ 新建Prompt</button>
+          </div>
+        </div>
+        <div id="prompts-list" class="items-list"></div>
+      </div>
+
+      <!-- CLAUDE.md视图 -->
+      <div id="claude-md-view" class="view">
+        <div class="view-header">
+          <h2>CLAUDE.md 管理</h2>
+          <div class="view-actions">
+            <select id="claude-scope">
+              <option value="user">用户级 (~/.claude/CLAUDE.md)</option>
+              <option value="project">项目级 (./CLAUDE.md)</option>
+            </select>
+            <label style="display: flex; align-items: center; gap: 5px; font-size: 14px;">
+              <input type="checkbox" id="claude-local-checkbox" />
+              <span>Local版本(.local.md)</span>
+            </label>
+          </div>
+        </div>
+        <div class="claude-editor-container">
+          <div class="editor-toolbar">
+            <button id="claude-save-btn" class="btn btn-primary">💾 保存</button>
+            <button id="claude-export-btn" class="btn btn-secondary">📥 导出</button>
+            <span id="claude-status" class="editor-status"></span>
+          </div>
+          <textarea id="claude-editor" class="claude-editor" placeholder="在此编辑 CLAUDE.md 内容..."></textarea>
+        </div>
+      </div>
+
+      <!-- 插件市场视图 -->
+      <div id="market-view" class="view">
+        <div class="view-header">
+          <h2>插件市场</h2>
+        </div>
+        <div class="market-section">
+          <h3>内置Agents</h3>
+          <div id="builtin-agents-list" class="items-list"></div>
+        </div>
+        <div class="market-section">
+          <h3>内置Commands</h3>
+          <div id="builtin-commands-list" class="items-list"></div>
+        </div>
+      </div>
+
+      <!-- 设置视图 -->
+      <div id="settings-view" class="view">
+        <div class="view-header">
+          <h2>设置</h2>
+        </div>
+        <div class="settings-content">
+          <div class="setting-item">
+            <h3>关于</h3>
+            <p>Claude Plugin Manager v0.1.0</p>
+            <p>一个用于管理Claude Code自定义agents和commands的工具</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 详情模态框 -->
+      <div id="detail-modal" class="modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="detail-title"></h2>
+            <button class="modal-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="detail-info">
+              <div class="info-item">
+                <label>描述:</label>
+                <span id="detail-description"></span>
+              </div>
+              <div class="info-item">
+                <label>类型:</label>
+                <span id="detail-type"></span>
+              </div>
+              <div class="info-item" id="detail-tools-wrapper">
+                <label>工具:</label>
+                <span id="detail-tools"></span>
+              </div>
+              <div class="info-item" id="detail-model-wrapper">
+                <label>模型:</label>
+                <span id="detail-model"></span>
+              </div>
+            </div>
+            <div class="detail-content">
+              <div class="tabs">
+                <button class="tab-btn active" data-tab="preview">预览</button>
+                <button class="tab-btn" data-tab="source">源码</button>
+              </div>
+              <div class="tab-content active" id="preview-tab"></div>
+              <div class="tab-content" id="source-tab"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="copy-config-btn" class="btn btn-secondary">📋 复制配置</button>
+            <button id="export-md-btn" class="btn btn-secondary">💾 导出MD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt编辑模态框 -->
+      <div id="prompt-editor-modal" class="modal">
+        <div class="modal-content modal-large">
+          <div class="modal-header">
+            <h2 id="prompt-editor-title">编辑 Prompt</h2>
+            <button class="modal-close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="prompt-editor-form">
+              <div class="form-group">
+                <label for="prompt-name">名称 *</label>
+                <input type="text" id="prompt-name" required placeholder="prompt名称" />
+              </div>
+              <div class="form-group">
+                <label for="prompt-description">描述</label>
+                <input type="text" id="prompt-description" placeholder="简短描述" />
+              </div>
+              <div class="form-group">
+                <label for="prompt-category">分类</label>
+                <input type="text" id="prompt-category" placeholder="如: development, testing" />
+              </div>
+              <div class="form-group">
+                <label for="prompt-tags">标签</label>
+                <input type="text" id="prompt-tags" placeholder="逗号分隔, 如: code, review" />
+              </div>
+              <div class="form-group">
+                <label for="prompt-content">内容 *</label>
+                <textarea id="prompt-content" required placeholder="Prompt内容..." rows="15"></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button id="prompt-cancel-btn" class="btn btn-secondary">取消</button>
+            <button id="prompt-save-btn" class="btn btn-primary">保存</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast通知 -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
